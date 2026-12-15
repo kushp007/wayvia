@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthProfileReady, useQuery, type UserProfile } from 'deepspace'
 import { ArrowRight, BarChart3, CalendarDays, ChevronRight, Compass, DollarSign, LayoutDashboard, Lightbulb, ListChecks, MapPin, Menu, MoreHorizontal, Plus, Sparkles, Users, Vote, X } from 'lucide-react'
@@ -6,6 +6,7 @@ import { coverImage, DAY_MS, formatTripDate, MAX_TRIP_DAYS, tripDays, TRIPS, typ
 import type { SavedTrip } from '@/lib/trip-client'
 import { AccountAvatar, accountName, WayviaAccount } from './wayvia-account'
 import { TripDialog, type TripDialogState } from './wayvia-trip-dialog'
+import { rememberDestination, rememberedDestination } from '@/lib/trip-start'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui'
 import { activityTime, ActivityDialog, money, ScheduledActivities, VotingBoard, type ActivityDialogState } from './wayvia-activities'
 import { AcceptInvitation, InviteDialog, MemberStack, useTripMembers } from './wayvia-invitations'
@@ -42,7 +43,11 @@ function Workspace({ user }: { user: UserProfile }) {
   const [view, setView] = useState<'trip' | 'list'>('trip')
   const [tab, setTab] = useState<TripTab>('Overview')
   const [mobileMenu, setMobileMenu] = useState(false)
-  const [dialog, setDialog] = useState<TripDialogState>()
+  const [dialog, setDialog] = useState<TripDialogState | undefined>(() => {
+    const destination = invite ? undefined : rememberedDestination()
+    return destination ? { operation: 'create', destination } : undefined
+  })
+  useEffect(() => rememberDestination(), [])
   const [notice, setNotice] = useState('')
   const defaultTrip = records.reduce<SavedTrip | undefined>((latest, record) =>
     !latest || record.createdAt > latest.createdAt ? record : latest, undefined)

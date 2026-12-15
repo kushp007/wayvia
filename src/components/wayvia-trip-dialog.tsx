@@ -4,7 +4,7 @@ import { ArrowRight, X } from 'lucide-react'
 import { tripBudget, tripDetails } from '@/lib/trips'
 import { saveTrip, type SavedTrip, type TripOperation } from '@/lib/trip-client'
 
-export type TripDialogState = { operation: 'create' } | { operation: Exclude<TripOperation, 'create'>; trip: SavedTrip }
+export type TripDialogState = { operation: 'create'; destination?: string } | { operation: Exclude<TripOperation, 'create'>; trip: SavedTrip }
 
 export function WayviaDialog({ title, busy, close, children }: { title: string; busy?: boolean; close: () => void; children: ReactNode }) {
   return <Dialog.Root open onOpenChange={open => { if (!open && !busy) close() }}>
@@ -73,7 +73,7 @@ export function TripDialog({ state, close, saved }: { state: TripDialogState; cl
       {operation === 'delete' && <p className="dialog-intro">Delete <strong>{data?.title}</strong>? This permanently removes the trip.</p>}
       {showDetails && <>
         <label>Trip name<input name="title" defaultValue={data?.title} maxLength={120} required placeholder="e.g. A week in Portugal" /></label>
-        <label>Destination<input name="destination" defaultValue={data?.destination} maxLength={120} required placeholder="City, region, or country" /></label>
+        <label>Destination<input name="destination" defaultValue={data?.destination ?? ('destination' in state ? state.destination : undefined)} maxLength={120} required placeholder="City, region, or country" /></label>
         <div className="form-two">
           <label>Start date<input type="date" name="startDate" defaultValue={data?.startDate} required /></label>
           <label>End date<input type="date" name="endDate" defaultValue={data?.endDate} required /></label>
