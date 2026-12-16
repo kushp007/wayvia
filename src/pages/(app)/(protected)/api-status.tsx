@@ -20,7 +20,7 @@ export default function ApiStatusPage() {
     : Object.keys(catalog.data?.integrations ?? {}).length
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">API status</h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -36,12 +36,12 @@ export default function ApiStatusPage() {
       )}
 
       {catalog.status === 'loading' ? (
-        <div className="flex items-center justify-center gap-3 rounded-lg border border-border bg-card p-8 text-sm text-muted-foreground">
+        <div role="status" className="flex items-center justify-center gap-3 rounded-lg border border-border bg-card p-8 text-sm text-muted-foreground">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
           Loading integration catalog...
         </div>
       ) : catalog.status === 'error' ? (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3">
+        <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3">
           <p className="text-sm font-medium text-destructive">Could not load API data</p>
           <div className="mt-1 flex flex-col gap-3 text-sm text-muted-foreground">
             <span>{catalog.error}</span>
@@ -51,7 +51,7 @@ export default function ApiStatusPage() {
             <button
               type="button"
               onClick={catalog.reload}
-              className="w-fit rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+              className="min-h-11 w-fit rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
             >
               Retry
             </button>
@@ -74,7 +74,7 @@ export default function ApiStatusPage() {
               </p>
             </div>
             {catalog.isRefreshing && (
-              <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
+              <span className="rounded-full bg-secondary px-2.5 py-1 text-sm text-muted-foreground">
                 Refreshing
               </span>
             )}
@@ -82,12 +82,12 @@ export default function ApiStatusPage() {
           <button
             type="button"
             onClick={catalog.reload}
-            className="mt-4 rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+            className="mt-4 min-h-11 rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
           >
             Refresh
           </button>
         </section>
       )}
-    </div>
+    </main>
   )
 }

@@ -31,12 +31,12 @@ export default function AppLayout() {
       <title>{APP_NAME}</title>
       <AuthBoot>
         <div className="flex h-screen flex-col bg-background overflow-hidden">
-          
-          <main className="flex-1 overflow-y-auto min-h-0">
-            <Suspense fallback={<div className="flex items-center justify-center h-full text-muted-foreground">Loading...</div>}>
+          {/* Each page brings its own <main>. */}
+          <div className="flex-1 overflow-y-auto min-h-0">
+            <Suspense fallback={<div role="status" className="flex items-center justify-center h-full text-muted-foreground">Loading...</div>}>
               <Outlet />
             </Suspense>
-          </main>
+          </div>
         </div>
       </AuthBoot>
     </DeepSpaceAuthProvider>

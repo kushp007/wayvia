@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuthProfileReady, useQuery, type UserProfile } from 'deepspace'
 import { ArrowRight, BarChart3, CalendarDays, ChevronRight, Compass, DollarSign, LayoutDashboard, Lightbulb, ListChecks, MapPin, Menu, MoreHorizontal, Plus, Sparkles, Users, Vote, X } from 'lucide-react'
 import { coverImage, DAY_MS, formatTripDate, MAX_TRIP_DAYS, tripDays, TRIPS, type TripRecord } from '@/lib/trips'
 import type { SavedTrip } from '@/lib/trip-client'
 import { AccountAvatar, accountName, WayviaAccount } from './wayvia-account'
+import { WayviaBrand } from './wayvia-brand'
 import { TripDialog, type TripDialogState } from './wayvia-trip-dialog'
 import { rememberDestination, rememberedDestination } from '@/lib/trip-start'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui'
@@ -104,7 +105,7 @@ function Workspace({ user }: { user: UserProfile }) {
   return <div className="app-shell" data-testid="app-navigation">
     <aside ref={sidebarRef} id="workspace-navigation" className={mobileMenu ? 'sidebar mobile-open' : 'sidebar'}>
       <div className="sidebar-brand">
-        <Link className="brand workspace-brand" to="/" aria-label="Wayvia home"><span className="brand-mark"><Compass size={19} strokeWidth={1.8} /></span><span>Wayvia</span></Link>
+        <WayviaBrand />
         <button ref={closeMenuRef} className="icon-button mobile-close" onClick={() => setMobileMenu(false)} aria-label="Close navigation"><X size={18} /></button>
       </div>
       <div className="workspace-picker"><AccountAvatar user={user} /><span><b>{accountName(user)}’s space</b><small>Personal workspace</small></span></div>
@@ -195,6 +196,18 @@ function TripWorkspace({ trip, user, tab, setTab, edit }: {
   const activities = data.activities ?? []
   const budget = budgetSummary(activities, data.budget ?? 0, members.length)
 
+  // On a phone the tab row scrolls sideways: keep the open tab in view.
+  const tabListRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const list = tabListRef.current
+    const open = list?.querySelector('[aria-selected="true"]')
+    if (!list || !open) return
+    const row = list.getBoundingClientRect()
+    const item = open.getBoundingClientRect()
+    if (item.left < row.left) list.scrollLeft += item.left - row.left - 16
+    else if (item.right > row.right) list.scrollLeft += item.right - row.right + 16
+  }, [tab])
+
   // Arrow keys, Home and End move between tabs, as the tab role promises.
   function moveTab(event: KeyboardEvent<HTMLDivElement>) {
     const current = tabs.findIndex(({ label }) => label === tab)
@@ -251,7 +264,7 @@ function TripWorkspace({ trip, user, tab, setTab, edit }: {
     {(coverNotice || coverCommand.pending) && <p className="cover-credit" role="status">{coverCommand.pending ? 'Looking for a destination photo…' : coverNotice}</p>}
     {coverCommand.error && <p className="form-error" role="alert">{coverCommand.error}</p>}
     <section className="trip-toolbar">
-      <div className="tab-list" role="tablist" aria-label="Trip workspace" onKeyDown={moveTab}>{tabs.map(({ label, icon: Icon }) =>
+      <div ref={tabListRef} className="tab-list" role="tablist" aria-label="Trip workspace" onKeyDown={moveTab}>{tabs.map(({ label, icon: Icon }) =>
         <button role="tab" aria-controls="trip-panel" aria-selected={tab === label} tabIndex={tab === label ? 0 : -1} onClick={() => setTab(label)} key={label}
           className={tab === label ? 'selected' : ''}><Icon size={15} /><span>{label}</span></button>)}</div>
     </section>

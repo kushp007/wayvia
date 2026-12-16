@@ -290,6 +290,50 @@
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 
+/*
+ * Sign-in: dusk at the door, daylight inside. The photograph fades into the
+ * Night Water panel beside it, or below it on a phone.
+ */
+.signin { position: relative; min-height: 100dvh; background: var(--color-night); color: var(--color-night-foreground); }
+.signin :is(a, button):focus-visible { outline: 2px solid var(--color-night-ring); outline-offset: 3px; }
+.signin-bar { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding: var(--space-5) clamp(16px, 4vw, 56px); }
+.signin-back { min-height: var(--tap-min); display: inline-flex; align-items: center; gap: var(--space-2); font-size: .9375rem; font-weight: 600; }
+.signin-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.signin-split { min-height: inherit; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(380px, 1fr); }
+.signin-scene { position: relative; display: flex; align-items: flex-end; padding: var(--space-9) clamp(16px, 4vw, 56px) var(--space-8); overflow: hidden; }
+.signin-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 50%; }
+.signin-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 70%, var(--color-night)), linear-gradient(0deg, color-mix(in srgb, var(--color-night) 88%, transparent), color-mix(in srgb, var(--color-night) 66%, transparent) 38%, transparent 72%), linear-gradient(180deg, color-mix(in srgb, var(--color-night) 78%, transparent), color-mix(in srgb, var(--color-night) 64%, transparent) 76px, transparent 250px); }
+.signin-scene > div { position: relative; z-index: 1; max-width: 620px; }
+.signin-scene h1 { font-family: var(--font-display); font-size: var(--type-hero); font-weight: 400; line-height: var(--leading-display); letter-spacing: var(--tracking-display); text-wrap: balance; }
+.signin-scene p { max-width: 46ch; margin-top: var(--space-4); font-size: var(--type-item); }
+.signin-panel { display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 528px; padding: var(--space-9) clamp(16px, 4vw, 56px); }
+.signin-panel h2 { font-family: var(--font-display); font-size: var(--type-title); font-weight: 400; line-height: 1.15; letter-spacing: var(--tracking-display); }
+.signin-panel p { margin-top: var(--space-3); color: var(--color-night-muted); }
+.signin-panel .button-primary { min-height: 52px; margin-top: var(--space-6); background: var(--color-sun); color: var(--color-sun-foreground); font-size: var(--type-body); }
+.signin-panel .button-primary:hover { background: color-mix(in srgb, var(--color-sun) 85%, var(--color-night-foreground)); }
+.signin-panel .signin-note { margin-top: var(--space-4); font-size: var(--type-small); }
+
+/*
+ * DeepSpace's sign-in overlay. Its colors already follow the theme tokens;
+ * these rules bring its type, field and target sizes up to ours.
+ */
+.auth-dialog { --ds-auth-backdrop: color-mix(in srgb, var(--color-night) 62%, transparent); }
+.auth-dialog:focus { outline: none; }
+.auth-dialog [data-testid="auth-overlay"] { backdrop-filter: none; }
+.auth-dialog [data-testid="auth-overlay"] > div { max-width: 420px; max-height: calc(100dvh - 32px); margin: 0 var(--space-4); padding: var(--space-6); overflow-y: auto; border-radius: var(--corner-surface); box-shadow: var(--shadow-overlay); }
+.auth-dialog .brand-mark { width: 44px; height: 44px; }
+.auth-dialog .brand-mark svg { width: 26px; height: 26px; }
+.auth-dialog h2 { font-family: var(--font-display); font-size: var(--type-section); font-weight: 400; letter-spacing: var(--tracking-display); }
+.auth-dialog p, .auth-dialog a, .auth-dialog [data-testid="auth-overlay"] div { font-size: var(--type-small); line-height: 1.5; }
+.auth-dialog h2 + p { font-size: var(--type-body); }
+.auth-dialog a { color: var(--color-link); }
+.auth-dialog button { min-height: 48px; font-size: var(--type-body); }
+.auth-dialog button:not([type="submit"]) { border-color: var(--color-input); background: transparent; color: var(--color-foreground); }
+.auth-dialog button:not([type="submit"]):hover { background: var(--color-secondary); }
+.auth-dialog button[data-testid="auth-overlay-close"] { top: var(--space-2); right: var(--space-2); width: var(--tap-min); height: var(--tap-min); min-height: 0; border-radius: var(--corner-control); color: var(--color-muted-foreground); }
+.auth-dialog input { min-height: 48px; border-color: var(--color-input); background: var(--color-card); font-size: var(--type-body); }
+.auth-dialog :is(a, button, input):focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+
 /* Phone navigation exists only at 760px and below. */
 .mobile-menu-button, .mobile-close, .mobile-scrim { display: none; }
 
@@ -334,6 +378,28 @@
   :is(.timeline-cost, .activity-main) .wayvia-button-row { gap: 0; }
   .timeline-cost { align-items: flex-start; }
   .category-row { grid-template-columns: 112px minmax(0, 1fr) 60px; }
+}
+/* Upright tablets and phones stack the photograph over the panel. */
+@media (max-width: 640px), (max-width: 900px) and (orientation: portrait) {
+  .signin-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(46svh, auto) auto; align-content: start; }
+  .signin-bar { padding-top: var(--space-3); }
+  .signin-scene { padding-top: 84px; padding-bottom: var(--space-4); }
+  .signin-scene::after { background: linear-gradient(0deg, var(--color-night), color-mix(in srgb, var(--color-night) 70%, transparent) 34%, transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--color-night) 84%, transparent), color-mix(in srgb, var(--color-night) 74%, transparent) 60px, transparent 180px); }
+  .signin-scene h1 { max-width: 12ch; font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.75rem); }
+  .signin-scene p { display: none; }
+  .signin-panel { justify-content: flex-start; max-width: 600px; padding-top: var(--space-4); padding-bottom: var(--space-6); }
+  .signin-panel h2 { font-size: var(--type-section); }
+  .signin-panel .button-primary { margin-top: var(--space-5); }
+}
+@media (min-width: 641px) and (max-width: 900px) and (orientation: portrait) {
+  .signin-split { grid-template-rows: minmax(60svh, auto) auto; }
+}
+@media (max-height: 500px) and (min-width: 641px) {
+  .signin-scene, .signin-panel { padding-top: 76px; padding-bottom: var(--space-4); }
+  .signin-panel h2 { font-size: var(--type-section); }
+  .signin-scene h1 { font-size: var(--type-title); }
+  .signin-scene p { display: none; }
+  .signin-panel .button-primary { margin-top: var(--space-4); }
 }
 @media (max-width: 650px) {
   .wayvia-activity:has(.activity-image) { flex-wrap: wrap; }

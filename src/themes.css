@@ -74,6 +74,10 @@
   --color-ring: #1e2a2e;
   --color-success: #2f6b4a;
   --color-success-foreground: #f6f3ec;
+  --color-warning: #8a4b12;
+  --color-warning-foreground: #f6f3ec;
+  --color-info: #1f6470;
+  --color-info-foreground: #f6f3ec;
   --color-shell: #e9e4d8;
   --color-shell-panel: #f6f3ec;
   --shadow-card: none;
