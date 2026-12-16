@@ -268,19 +268,19 @@ function ToastItem({ toast, onDismiss }: ToastItemProps): React.ReactElement {
       <span className={`absolute inset-y-0 left-0 w-[3px] ${accent}`} aria-hidden />
       <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${icon}`} />
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] font-medium leading-tight">{toast.title}</p>
+        <p className="text-sm font-medium leading-snug">{toast.title}</p>
         {toast.description && (
-          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+          <p className="mt-0.5 text-sm leading-snug text-muted-foreground">
             {toast.description}
           </p>
         )}
       </div>
       <button
         onClick={() => setExiting(true)}
-        className="-mr-0.5 shrink-0 cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="-my-2 -mr-1 grid size-11 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         aria-label="Dismiss"
       >
-        <CloseIcon className="h-3.5 w-3.5" />
+        <CloseIcon className="h-4 w-4" />
       </button>
     </div>
   )

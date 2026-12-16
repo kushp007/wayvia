@@ -13,7 +13,7 @@ export default function SettingsPage() {
     // No background on page wrappers — pages render into whatever the app's
     // (app)/_layout provides (a plain background, or a raised panel), so they
     // stay transparent and inherit it.
-    <div className="min-h-full text-foreground">
+    <main className="min-h-full text-foreground">
       <div className="mx-auto max-w-2xl px-6 py-20">
         <h1 className="mb-12 text-4xl font-bold tracking-tight">Settings</h1>
 
@@ -36,6 +36,6 @@ export default function SettingsPage() {
           </Button>
         </section>
       </div>
-    </div>
+    </main>
   )
 }

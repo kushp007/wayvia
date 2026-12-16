@@ -34,7 +34,7 @@ export function useTripMembers(trip: SavedTrip, user: UserProfile) {
 }
 
 export function MemberStack({ members }: { members: MemberProfile[] }) {
-  return <div className="avatar-stack" aria-label={members.map(member => member.name).join(', ')}>
+  return <div className="avatar-stack" role="img" aria-label={members.map(member => member.name).join(', ')}>
     {members.slice(0, 5).map(member => <span key={member.id} title={member.name}><AccountAvatar user={{ ...member, email: '' }} /></span>)}
     {members.length > 5 && <span className="profile-avatar">+{members.length - 5}</span>}
   </div>
@@ -94,7 +94,7 @@ export function InviteDialog({ trip, members, owner, memberError, close }: { tri
           })}>Revoke invitation</button>}
         </div>
       </>}
-      <span className="section-kicker member-list-label">TRAVELERS · {members.length}</span>
+      <span className="section-kicker member-list-label">Travelers · {members.length}</span>
       {memberError && <p className="form-error" role="alert">Could not load traveler profiles.</p>}
       {members.map(member => <div className="invite-member" key={member.id}>
         <AccountAvatar user={{ ...member, email: '' }} /><span><b>{member.name}</b><small>{member.owner ? 'Owner' : 'Collaborator'}</small></span>
