@@ -23,6 +23,11 @@ export const THEMES = [
     description: 'Neutral dark placeholder default. Replace with your own theme.',
   },
   {
+    id: 'golden-hour',
+    label: 'Golden Hour',
+    description: 'Wayvia identity: warm sand, sea ink and low sun.',
+  },
+  {
     id: 'paper',
     label: 'Paper',
     description: 'Light example theme showing the token contract. Replace or delete.',

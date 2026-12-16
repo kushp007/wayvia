@@ -44,3 +44,50 @@
   --color-shell: #fafafa;
   --color-shell-panel: #ffffff;
 }
+
+/* Golden Hour — Wayvia's identity. Warm sand by day, sea ink for text, low
+ * sun as the highlight. Night values are for photographs, footers and other
+ * dark areas inside this light theme. */
+[data-theme="golden-hour"] {
+  color-scheme: light;
+  --font-display: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif;
+  --font-interface: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-background: #e9e4d8;
+  --color-foreground: #1e2a2e;
+  --color-card: #f6f3ec;
+  --color-card-foreground: #1e2a2e;
+  --color-popover: #f6f3ec;
+  --color-popover-foreground: #1e2a2e;
+  --color-primary: #1e2a2e;
+  --color-primary-foreground: #f6f3ec;
+  --color-secondary: #e0dacc;
+  --color-secondary-foreground: #1e2a2e;
+  --color-muted: #e0dacc;
+  --color-muted-foreground: #55605f;
+  --color-accent: #e0dacc;
+  --color-accent-foreground: #1e2a2e;
+  --color-destructive: #9b2c1f;
+  --color-destructive-foreground: #f6f3ec;
+  --color-border: #cfc7b6;
+  --color-input: #737b77;
+  --color-ring: #1e2a2e;
+  --color-success: #2f6b4a;
+  --color-success-foreground: #f6f3ec;
+  --color-shell: #e9e4d8;
+  --color-shell-panel: #f6f3ec;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+
+  /* Wayvia roles beyond the shared contract */
+  --color-link: #8a4b12;
+  --color-sun: #e8a94a;
+  --color-sun-foreground: #1e2a2e;
+  --color-night: #16262b;
+  --color-night-foreground: #f3ebdd;
+  --color-night-muted: #b9c2bf;
+  --color-night-ring: #ffffff;
+  --color-route: #1f6470;
+  --color-contour: #a8622b; /* map lines only; too faint for text */
+  --shadow-overlay: 0 18px 48px -12px rgb(22 38 43 / 0.32);
+}
