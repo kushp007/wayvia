@@ -94,7 +94,7 @@ export function InviteDialog({ trip, members, owner, memberError, close }: { tri
           })}>Revoke invitation</button>}
         </div>
       </>}
-      <span className="section-kicker member-list-label">TRAVELERS · {members.length}</span>
+      <span className="section-kicker member-list-label">Travelers · {members.length}</span>
       {memberError && <p className="form-error" role="alert">Could not load traveler profiles.</p>}
       {members.map(member => <div className="invite-member" key={member.id}>
         <AccountAvatar user={{ ...member, email: '' }} /><span><b>{member.name}</b><small>{member.owner ? 'Owner' : 'Collaborator'}</small></span>
