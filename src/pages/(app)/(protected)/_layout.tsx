@@ -26,7 +26,7 @@ function SignedOutPanel() {
 
       <main className="signin-split">
         <section className="signin-scene">
-          <img src="/san-diego-coast.png" alt="" fetchPriority="high" />
+          <img src="/san-diego-coast.webp" alt="" fetchPriority="high" />
           <div>
             <h1>Great journeys begin together.</h1>
             <p>Discover new places, bring your favorite people, and turn shared ideas into unforgettable adventures.</p>

@@ -1,33 +1,187 @@
-'use client'
-
-import { useState } from "react"
-import { ArrowDownRight, ArrowRight, ArrowUp, CalendarDays, Check, Compass, MapPin, Menu, Plus, Sparkles, Users, Vote, X } from "lucide-react"
+import { useEffect, useState, type CSSProperties } from 'react'
+import { ArrowDownRight, ArrowRight, ArrowUp, CalendarDays, MapPin, Menu, Plus, Sparkles, Users, Vote, X } from 'lucide-react'
+import { WayviaBrand } from './wayvia-brand'
 
 const destinations = [
-  { name: "San Diego", region: "California", image: "/san-diego-coast.png", note: "Salt air & slow mornings" },
-  { name: "Kyoto", region: "Japan", image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=85", note: "A softer kind of wonder" },
-  { name: "Swiss Alps", region: "Switzerland", image: "/swiss-alps.jpg", note: "Take the scenic route" },
-  { name: "Barcelona", region: "Spain", image: "https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=900&q=85", note: "A city made for wandering" },
+  { name: 'San Diego', region: 'California', image: '/san-diego-coast.webp', note: 'Salt air & slow mornings' },
+  { name: 'Kyoto', region: 'Japan', image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=85', note: 'A softer kind of wonder' },
+  { name: 'Swiss Alps', region: 'Switzerland', image: '/swiss-alps.jpg', note: 'Take the scenic route' },
+  { name: 'Barcelona', region: 'Spain', image: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=900&q=85', note: 'A city made for wandering' },
 ]
 
-const tripIdeas = ["La Jolla Cove", "Sunset Cliffs", "Balboa Park"]
+const tripIdeas = ['La Jolla Cove', 'Sunset Cliffs', 'Balboa Park']
+
+const steps = [
+  { icon: MapPin, title: 'Pick your place.', text: 'Start with the somewhere that keeps coming up in the group chat.' },
+  { icon: Users, title: 'Bring your people.', text: 'Invite your crew into one shared space, with a voice in every plan.' },
+  { icon: CalendarDays, title: 'Let the days happen.', text: 'Vote on the good stuff, shape the itinerary, and leave room to wander.' },
+]
+
+function People({ initials }: { initials: string[] }) {
+  return <div className="avatar-stack" aria-hidden="true">{initials.map(name => <span className="profile-avatar" key={name}>{name}</span>)}</div>
+}
 
 export default function WayviaLanding({ onStart }: { onStart: (destination?: string) => void }) {
   const start = () => onStart()
   const [menuOpen, setMenuOpen] = useState(false)
   const [votes, setVotes] = useState([3, 2, 1])
   const vote = (index: number) => setVotes(current => current.map((value, position) => position === index ? value + 1 : value))
-  const jump = (id: string) => { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); setMenuOpen(false) }
+  const jump = (id: string) => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' })
+    setMenuOpen(false)
+  }
 
-  return <main className="landing-page">
-    <header className="landing-nav"><a className="landing-brand" href="#top" aria-label="Wayvia home"><span className="brand-mark"><Compass size={19} /></span>Wayvia</a><button className="landing-mobile-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(value => !value)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button><nav className={menuOpen ? "landing-links open" : "landing-links"}><button onClick={() => jump("features")}>The good stuff</button><button onClick={() => jump("how-it-works")}>How it works</button><button onClick={() => jump("destinations")}>Find your somewhere</button><button className="landing-sign-in" onClick={start}>Sign in</button><button className="button-primary" onClick={start}>Start planning <ArrowRight size={15} /></button></nav></header>
-    <section className="landing-hero" id="top"><div className="landing-hero-image" role="img" aria-label="Pacific coast at golden hour near San Diego" /><div className="landing-hero-content"><h1>The world is better<br />explored <em>together.</em></h1><p>Find the place. Share the ideas. Make a trip that feels like all of you.</p><div className="landing-hero-actions"><button className="button-primary" onClick={start}>Make a plan <ArrowRight size={16} /></button><button className="landing-text-button" onClick={() => jump("how-it-works")}>See how it works <ArrowDownRight size={16} /></button></div><p className="landing-footnote">Good plans begin with your people.</p></div></section>
-    <section className="landing-intro" id="features"><div className="intro-layout"><h2>Make the planning<br />part of the story.</h2><div><p>Group chats are for the memories. Wayvia is for bringing the trip together — the good finds, the group vote, the little details that make it yours.</p><button className="landing-inline-link" onClick={start}>Get to know your trip <ArrowRight size={15} /></button></div></div></section>
-    <section className="feature-showcase"><article className="feature-editorial"><div className="feature-title-row"><div><h3>Every good idea,<br />in one place.</h3><p>A shared space for everyone to save a spot, add a thought, and shape the days ahead.</p></div><div className="mini-plan"><div className="mini-plan-top"><span>The weekend plan</span><Users size={14} /></div><strong>San Diego, together</strong><small>June 12 – 14 · 4 people</small><div className="mini-plan-people"><span>MC</span><span>LM</span><span>SK</span><b>+1</b></div><div className="mini-plan-line"><i /><i /><i /></div><span className="mini-plan-caption">A little room for everyone&apos;s kind of trip.</span></div></div></article><div className="feature-bento"><article className="bento-card bento-vote"><h3>Good ideas<br />get their moment.</h3><p>Vote up the things you love. The favorites find their way into the plan.</p><div className="mini-vote-list">{tripIdeas.map((idea, index) => <div key={idea}><span className="mini-vote-name">{idea}<small>{votes[index]} {votes[index] === 1 ? "friend is" : "friends are"} into it</small></span><button aria-label={`Vote for ${idea}`} onClick={() => vote(index)}><ArrowUp size={14} /></button><b>{votes[index]}</b></div>)}</div></article><article className="bento-card bento-budget"><div className="budget-doodle"><span>$</span><i /><i /><i /></div><h3>A trip that feels<br />good all around.</h3><p>Keep a clear-eyed estimate of the spend, without making it the whole story.</p><button className="bento-link" onClick={start}>See the trip budget <ArrowRight size={14} /></button></article><article className="bento-card bento-ai"><div className="ai-sparkle-art"><Sparkles size={20} /></div><h3>When you need<br />a nudge.</h3><p>A little inspiration for the day, tuned to the place and people you&apos;re traveling with.</p><button className="bento-link" onClick={start}>Meet your trip sidekick <ArrowRight size={14} /></button></article></div></section>
-    <section className="landing-how" id="how-it-works"><div className="how-heading"><h2>From “we should go”<br />to there you are.</h2><p>No itinerary spreadsheet diplomacy required.</p></div><div className="how-steps"><article><span className="step-num">01</span><div className="step-icon"><MapPin size={19} /></div><h3>Pick your place.</h3><p>Start with the somewhere that keeps coming up in the group chat.</p></article><div className="step-connector"><span /></div><article><span className="step-num">02</span><div className="step-icon"><Users size={19} /></div><h3>Bring your people.</h3><p>Invite your crew into one shared space, with a voice in every plan.</p></article><div className="step-connector"><span /></div><article><span className="step-num">03</span><div className="step-icon"><CalendarDays size={19} /></div><h3>Let the days happen.</h3><p>Vote on the good stuff, shape the itinerary, and leave room to wander.</p></article></div></section>
-    <section className="landing-destinations" id="destinations"><div className="destinations-header"><div><h2>The world has a<br />few ideas.</h2></div><p>A little inspiration for wherever the group chat takes you next.</p></div><div className="destination-track">{destinations.map(destination => <button className="destination-card" key={destination.name} onClick={() => onStart(`${destination.name}, ${destination.region}`)}><img src={destination.image} alt={`${destination.name}, ${destination.region}`} /><span className="destination-arrow"><ArrowUp size={14} /></span><div><small>{destination.note}</small><h3>{destination.name}</h3><span>{destination.region}</span></div></button>)}</div><p className="destination-note">A few places to daydream about. Not booking offers — just a good place to begin. Swiss Alps photo: <a href="https://commons.wikimedia.org/wiki/File:View_to_Lauterbrunnen_valley_at_M%C3%BCrren,_Bern,_Switzerland,_2012_August.jpg">Simo Räsänen</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></section>
-    <section className="landing-collab"><div className="collab-visual"><div className="collab-card"><div className="collab-card-head"><span>Weekend in San Diego</span><span>4 planning</span></div><div className="collab-activity"><div className="collab-avatar avatar-maya">MC</div><div><b>La Jolla Cove</b><small>Maya added an idea · 2 min ago</small></div><span className="collab-votes"><Vote size={13} /> 3</span></div><div className="collab-activity"><div className="collab-avatar avatar-leo">LM</div><div><b>Sunset Cliffs</b><small>Leo added an idea · 8 min ago</small></div><span className="collab-votes"><Vote size={13} /> 2</span></div><div className="collab-activity new-idea"><span className="collab-plus"><Plus size={14} /></span><div><b>Old Town, maybe?</b><small>A new idea from Sarah</small></div><span className="idea-new">New</span></div><div className="collab-totals"><span><CalendarDays size={14} /> 4 ideas on the board</span><span>{"$1,240"} estimated</span></div></div><div className="collab-caption">Ideas find a way<br />to become the plan.</div></div><div className="collab-copy"><h2>Not your trip<br />plan. Your trip.</h2><p>See the little moments come together — the new place someone found, the idea everybody loves, the shape of a weekend that feels like your own.</p><button className="button-primary" onClick={start}>Start a trip together <ArrowRight size={15} /></button><div className="collab-proof"><span className="mini-avatars"><i>MC</i><i>LM</i><i>SK</i><i>JD</i></span><span>One plan, many points of view.</span></div></div></section>
-    <section className="landing-final"><div className="final-image" /><div className="final-content"><h2>Great memories<br />start with a good plan.</h2><p>Choose a place. Gather your people. See where the days take you.</p><button className="final-cta" onClick={start}>Create your first trip <ArrowRight size={16} /></button><span className="final-note">No bookings. No noise. Just the beginning.</span></div></section>
-    <footer className="landing-footer"><a className="landing-brand" href="#top"><span className="brand-mark"><Compass size={19} /></span>Wayvia</a><span>Your journey. Our way.</span><div><button onClick={() => jump("features")}>The good stuff</button><button onClick={() => jump("destinations")}>Explore</button><button onClick={start}>Your workspace</button></div><small>© 2026 Wayvia. Made for going places together.</small></footer>
-  </main>
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
+
+  return <div className="landing-page" id="top">
+    <header className="landing-nav">
+      <WayviaBrand href="#top" />
+      <button className="landing-mobile-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="landing-links"
+        onClick={() => setMenuOpen(value => !value)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+      <nav id="landing-links" className={menuOpen ? 'landing-links open' : 'landing-links'} aria-label="Main">
+        <button onClick={() => jump('features')}>The good stuff</button>
+        <button onClick={() => jump('how-it-works')}>How it works</button>
+        <button onClick={() => jump('destinations')}>Find your somewhere</button>
+        <button onClick={start}>Sign in</button>
+        <button className="button-primary" onClick={start}>Start planning <ArrowRight size={16} /></button>
+      </nav>
+    </header>
+
+    <main>
+      <section className="landing-hero">
+        <img className="landing-photo" src="/san-diego-coast.webp" alt="Pacific coast at golden hour near San Diego" fetchPriority="high" />
+        <div className="landing-hero-content">
+          <h1>The world is better<br />explored together.</h1>
+          <p>Find the place. Share the ideas. Make a trip that feels like all of you.</p>
+          <div className="landing-hero-actions">
+            <button className="button-primary" onClick={start}>Make a plan <ArrowRight size={16} /></button>
+            <button className="landing-text-button" onClick={() => jump('how-it-works')}>See how it works <ArrowDownRight size={16} /></button>
+          </div>
+          <p className="landing-footnote">Good plans begin with your people.</p>
+        </div>
+      </section>
+
+      <section className="landing-intro" id="features">
+        <h2>Make the planning<br />part of the story.</h2>
+        <div>
+          <p>Group chats are for the memories. Wayvia is for bringing the trip together — the good finds, the group vote, the little details that make it yours.</p>
+          <button className="text-link" onClick={start}>Get to know your trip <ArrowRight size={16} /></button>
+        </div>
+      </section>
+
+      <section className="feature-showcase">
+        <article className="feature-editorial">
+          <div className="feature-copy">
+            <h3>Every good idea,<br />in one place.</h3>
+            <p>A shared space for everyone to save a spot, add a thought, and shape the days ahead.</p>
+          </div>
+          <div className="mini-plan neutral-cover">
+            <span>The weekend plan</span>
+            <div>
+              <strong>San Diego, together</strong>
+              <small>June 12 – 14 · 4 people</small>
+              <People initials={['MC', 'LM', 'SK', '+1']} />
+              <small>A little room for everyone&apos;s kind of trip.</small>
+            </div>
+          </div>
+        </article>
+
+        <article className="bento-card bento-vote">
+          <h3>Good ideas<br />get their moment.</h3>
+          <p>Vote up the things you love. The favorites find their way into the plan.</p>
+          <div className="mini-vote-list">{tripIdeas.map((idea, index) => <div key={idea}>
+            <span>{idea}<small>{votes[index]} {votes[index] === 1 ? 'friend is' : 'friends are'} into it</small></span>
+            <b>{votes[index]}</b>
+            <button className="vote-button" aria-label={`Vote for ${idea}`} onClick={() => vote(index)}><ArrowUp size={16} /></button>
+          </div>)}</div>
+        </article>
+
+        <article className="bento-card bento-budget">
+          <div className="budget-ring" style={{ '--progress': '64%' } as CSSProperties} aria-hidden="true"><div><strong>$</strong></div></div>
+          <h3>A trip that feels<br />good all around.</h3>
+          <p>Keep a clear-eyed estimate of the spend, without making it the whole story.</p>
+          <button className="text-link" onClick={start}>See the trip budget <ArrowRight size={16} /></button>
+        </article>
+
+        <article className="bento-card bento-ai">
+          <Sparkles size={26} strokeWidth={1.6} />
+          <h3>When you need<br />a nudge.</h3>
+          <p>A little inspiration for the day, tuned to the place and people you&apos;re traveling with.</p>
+          <button className="text-link" onClick={start}>Meet your trip sidekick <ArrowRight size={16} /></button>
+        </article>
+      </section>
+
+      <section className="landing-how" id="how-it-works">
+        <div className="landing-heading">
+          <h2>From “we should go”<br />to there you are.</h2>
+          <p>No itinerary spreadsheet diplomacy required.</p>
+        </div>
+        <div className="how-steps">{steps.map(({ icon: Icon, title, text }, index) => <article key={title}>
+          <div><span>0{index + 1}</span><Icon size={20} /></div>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </article>)}</div>
+      </section>
+
+      <section className="landing-destinations" id="destinations">
+        <div className="landing-heading">
+          <h2>The world has a<br />few ideas.</h2>
+          <p>A little inspiration for wherever the group chat takes you next.</p>
+        </div>
+        <div className="destination-track">{destinations.map(destination => <button className="destination-card" key={destination.name}
+          onClick={() => onStart(`${destination.name}, ${destination.region}`)}>
+          <img src={destination.image} alt="" loading="lazy" />
+          <span className="destination-arrow"><ArrowRight size={16} /></span>
+          <span className="destination-name"><small>{destination.note}</small><strong>{destination.name}</strong><span>{destination.region}</span></span>
+        </button>)}</div>
+        <p className="destination-note">A few places to daydream about. Not booking offers — just a good place to begin. Swiss Alps photo: <a href="https://commons.wikimedia.org/wiki/File:View_to_Lauterbrunnen_valley_at_M%C3%BCrren,_Bern,_Switzerland,_2012_August.jpg">Simo Räsänen</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      </section>
+
+      <section className="landing-collab">
+        <div className="collab-visual">
+          <div className="collab-card">
+            <div className="collab-card-head"><span>Weekend in San Diego</span><span>4 planning</span></div>
+            <div className="collab-activity"><span className="profile-avatar" aria-hidden="true">MC</span><div><b>La Jolla Cove</b><small>Maya added an idea · 2 min ago</small></div><span><Vote size={16} aria-label="Votes" /> 3</span></div>
+            <div className="collab-activity"><span className="profile-avatar" aria-hidden="true">LM</span><div><b>Sunset Cliffs</b><small>Leo added an idea · 8 min ago</small></div><span><Vote size={16} aria-label="Votes" /> 2</span></div>
+            <div className="collab-activity"><span className="profile-avatar collab-plus"><Plus size={16} /></span><div><b>Old Town, maybe?</b><small>A new idea from Sarah</small></div><span>New</span></div>
+            <div className="collab-card-head"><span>4 ideas on the board</span><span>$1,240 estimated</span></div>
+          </div>
+          <p>Ideas find a way<br />to become the plan.</p>
+        </div>
+        <div className="collab-copy">
+          <h2>Not your trip<br />plan. Your trip.</h2>
+          <p>See the little moments come together — the new place someone found, the idea everybody loves, the shape of a weekend that feels like your own.</p>
+          <button className="button-primary" onClick={start}>Start a trip together <ArrowRight size={16} /></button>
+          <div className="collab-proof"><People initials={['MC', 'LM', 'SK', 'JD']} /><span>One plan, many points of view.</span></div>
+        </div>
+      </section>
+
+      <section className="landing-final">
+        <img className="landing-photo" src="/san-diego-coast.webp" alt="" loading="lazy" />
+        <div className="final-content">
+          <h2>Great memories<br />start with a good plan.</h2>
+          <p>Choose a place. Gather your people. See where the days take you.</p>
+          <button className="button-primary" onClick={start}>Create your first trip <ArrowRight size={16} /></button>
+          <small>No bookings. No noise. Just the beginning.</small>
+        </div>
+      </section>
+    </main>
+
+    <footer className="landing-footer">
+      <WayviaBrand href="#top" label="Wayvia, back to top" />
+      <span>Your journey. Our way.</span>
+      <div>
+        <button onClick={() => jump('features')}>The good stuff</button>
+        <button onClick={() => jump('destinations')}>Explore</button>
+        <button onClick={start}>Your workspace</button>
+      </div>
+      <small>© 2026 Wayvia. Made for going places together.</small>
+    </footer>
+  </div>
 }

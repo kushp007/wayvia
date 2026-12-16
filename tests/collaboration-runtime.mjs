@@ -18,11 +18,11 @@ const encoded = value => Buffer.from(JSON.stringify(value)).toString('base64url'
 async function serveBuiltAssets(request) {
   const path = new URL(request.url).pathname
   const file = path === '/' ? 'index.html' : path === '/_spa' ? '_spa.html' : path.slice(1)
-  if (!/^(?:index\.html|_spa\.html|san-diego-coast\.png|assets\/[\w.-]+\.(?:js|css))$/.test(file)) {
+  if (!/^(?:index\.html|_spa\.html|san-diego-coast\.webp|assets\/[\w.-]+\.(?:js|css))$/.test(file)) {
     return new Response(null, { status: 404 })
   }
   const type = {
-    html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png',
+    html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp',
   }[file.split('.').at(-1)]
   const content = await readFile(new URL('../dist/client/' + file, import.meta.url)).catch(() => null)
   return content ? new Response(content, { headers: { 'Content-Type': type } }) : new Response(null, { status: 404 })
