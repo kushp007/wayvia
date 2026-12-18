@@ -1,6 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowDownRight, ArrowRight, ArrowUp, CalendarDays, MapPin, Menu, Plus, Sparkles, Users, Vote, X } from 'lucide-react'
 import { WayviaBrand } from './wayvia-brand'
+import { useMagnet } from './use-magnet'
 
 const destinations = [
   { name: 'San Diego', region: 'California', image: '/san-diego-coast.webp', note: 'Salt air & slow mornings' },
@@ -26,21 +27,57 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
   const [menuOpen, setMenuOpen] = useState(false)
   const [votes, setVotes] = useState([3, 2, 1])
   const vote = (index: number) => setVotes(current => current.map((value, position) => position === index ? value + 1 : value))
+  const [navReady, setNavReady] = useState(false)
+  const [navSolid, setNavSolid] = useState(false)
+  const [navScrolled, setNavScrolled] = useState(false)
+  const topEdgeRef = useRef<HTMLSpanElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const sheetEdgeRef = useRef<HTMLSpanElement>(null)
+  const navCta = useMagnet<HTMLButtonElement>()
+  const heroCta = useMagnet<HTMLButtonElement>()
+  const collabCta = useMagnet<HTMLButtonElement>()
+  const finalCta = useMagnet<HTMLButtonElement>()
   const jump = (id: string) => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' })
     setMenuOpen(false)
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }))
   }
+
+  // The bar turns to sand once the daylight sheet reaches it. Without script
+  // the nav simply scrolls away with the photograph, as it always has.
+  useEffect(() => {
+    const nav = navRef.current, edge = sheetEdgeRef.current, top = topEdgeRef.current
+    if (!nav || !edge || !top) return
+    setNavReady(true)
+    const leftTop = new IntersectionObserver(([entry]) => setNavScrolled(!entry.isIntersecting))
+    leftTop.observe(top)
+    let observer: IntersectionObserver | undefined
+    const watch = () => {
+      observer?.disconnect()
+      const bar = Math.round(nav.getBoundingClientRect().height)
+      observer = new IntersectionObserver(([entry]) => setNavSolid(entry.boundingClientRect.top < bar), { rootMargin: `-${bar}px 0px 0px 0px` })
+      observer.observe(edge)
+    }
+    watch()
+    window.addEventListener('resize', watch)
+    return () => { leftTop.disconnect(); observer?.disconnect(); window.removeEventListener('resize', watch) }
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
+    const wide = window.matchMedia('(min-width: 961px)')
+    const close = () => setMenuOpen(false)
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
+    const onWide = () => { if (wide.matches) close() }
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    wide.addEventListener('change', onWide)
+    return () => { document.removeEventListener('keydown', onKeyDown); wide.removeEventListener('change', onWide) }
   }, [menuOpen])
 
+  const navClass = ['landing-nav', navReady && 'is-fixed', navScrolled && 'is-scrolled', navSolid && 'is-solid', menuOpen && 'menu-open'].filter(Boolean).join(' ')
+
   return <div className="landing-page" id="top">
-    <header className="landing-nav">
+    <header className={navClass} ref={navRef}>
       <WayviaBrand href="#top" />
       <button className="landing-mobile-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="landing-links"
         onClick={() => setMenuOpen(value => !value)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
@@ -49,23 +86,36 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
         <button onClick={() => jump('how-it-works')}>How it works</button>
         <button onClick={() => jump('destinations')}>Find your somewhere</button>
         <button onClick={start}>Sign in</button>
-        <button className="button-primary" onClick={start}>Start planning <ArrowRight size={16} /></button>
+        <button className="button-primary" ref={navCta} onClick={start}>Start planning <ArrowRight size={16} /></button>
       </nav>
     </header>
 
-    <main>
-      <section className="landing-hero">
-        <img className="landing-photo" src="/san-diego-coast.webp" alt="Pacific coast at golden hour near San Diego" fetchPriority="high" />
+    <main inert={menuOpen}>
+      <div className="hero-stack">
+      <span className="top-edge" ref={topEdgeRef} aria-hidden="true" />
+      <section className="landing-hero" aria-labelledby="landing-title">
+        <div className="landing-hero-media">
+          <img className="landing-photo" src="/san-diego-coast.webp" alt="Pacific coast at golden hour near San Diego" fetchPriority="high" />
+        </div>
         <div className="landing-hero-content">
-          <h1>The world is better<br />explored together.</h1>
-          <p>Find the place. Share the ideas. Make a trip that feels like all of you.</p>
+          <h1 id="landing-title">
+            <span className="hero-line"><span>The world is better</span></span>{' '}
+            <span className="hero-line"><span>explored together.</span></span>
+          </h1>
+          <p className="hero-lede">Find the place. Share the ideas. Make a trip that feels like all of you.</p>
           <div className="landing-hero-actions">
-            <button className="button-primary" onClick={start}>Make a plan <ArrowRight size={16} /></button>
+            <button className="button-primary" ref={heroCta} onClick={start}>Make a plan <ArrowRight size={16} /></button>
             <button className="landing-text-button" onClick={() => jump('how-it-works')}>See how it works <ArrowDownRight size={16} /></button>
           </div>
+        </div>
+        <div className="landing-hero-rail">
           <p className="landing-footnote">Good plans begin with your people.</p>
+          <p className="hero-caption" aria-hidden="true">Pacific coast near San Diego, at golden hour</p>
         </div>
       </section>
+
+      <div className="landing-sheet">
+      <span className="sheet-edge" ref={sheetEdgeRef} aria-hidden="true" />
 
       <section className="landing-intro" id="features">
         <h2>Make the planning<br />part of the story.</h2>
@@ -116,6 +166,8 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
           <button className="text-link" onClick={start}>Meet your trip sidekick <ArrowRight size={16} /></button>
         </article>
       </section>
+      </div>
+      </div>
 
       <section className="landing-how" id="how-it-works">
         <div className="landing-heading">
@@ -157,7 +209,7 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
         <div className="collab-copy">
           <h2>Not your trip<br />plan. Your trip.</h2>
           <p>See the little moments come together — the new place someone found, the idea everybody loves, the shape of a weekend that feels like your own.</p>
-          <button className="button-primary" onClick={start}>Start a trip together <ArrowRight size={16} /></button>
+          <button className="button-primary" ref={collabCta} onClick={start}>Start a trip together <ArrowRight size={16} /></button>
           <div className="collab-proof"><People initials={['MC', 'LM', 'SK', 'JD']} /><span>One plan, many points of view.</span></div>
         </div>
       </section>
@@ -167,13 +219,13 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
         <div className="final-content">
           <h2>Great memories<br />start with a good plan.</h2>
           <p>Choose a place. Gather your people. See where the days take you.</p>
-          <button className="button-primary" onClick={start}>Create your first trip <ArrowRight size={16} /></button>
+          <button className="button-primary" ref={finalCta} onClick={start}>Create your first trip <ArrowRight size={16} /></button>
           <small>No bookings. No noise. Just the beginning.</small>
         </div>
       </section>
     </main>
 
-    <footer className="landing-footer">
+    <footer className="landing-footer" inert={menuOpen}>
       <WayviaBrand href="#top" label="Wayvia, back to top" />
       <span>Your journey. Our way.</span>
       <div>

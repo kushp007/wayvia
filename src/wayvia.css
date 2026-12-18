@@ -425,6 +425,7 @@
   background: var(--color-background);
   overflow: clip;
 }
+.landing-page { --sheet-lap: 24px; --corner-sheet: 24px; --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-cinema: cubic-bezier(.16, 1, .3, 1); }
 .landing-page :is(h1, h2, h3) { font-family: var(--font-display); font-weight: 400; line-height: var(--leading-display); letter-spacing: var(--tracking-display); text-wrap: balance; }
 .landing-page h2 { font-size: var(--type-chapter); }
 .landing-page h3 { font-size: var(--type-title); }
@@ -437,24 +438,54 @@
 .landing-hero, .landing-final { position: relative; display: flex; align-items: flex-end; padding: 120px var(--gutter) var(--space-8); overflow: hidden; background: var(--color-night); color: var(--color-night-foreground); }
 .landing-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 :is(.landing-hero, .landing-final)::before { content: ""; position: absolute; inset: 0; z-index: 1; }
-.landing-hero::before { background: linear-gradient(180deg, color-mix(in srgb, var(--color-night) 78%, transparent), color-mix(in srgb, var(--color-night) 64%, transparent) 76px, transparent 240px), linear-gradient(0deg, color-mix(in srgb, var(--color-night) 80%, transparent), color-mix(in srgb, var(--color-night) 42%, transparent) 46%, transparent 72%), linear-gradient(90deg, color-mix(in srgb, var(--color-night) 72%, transparent), color-mix(in srgb, var(--color-night) 44%, transparent) 54%, transparent 84%); }
+.landing-hero::before { background: linear-gradient(180deg, color-mix(in srgb, var(--color-night) 78%, transparent), color-mix(in srgb, var(--color-night) 64%, transparent) 76px, transparent 240px), linear-gradient(0deg, color-mix(in srgb, var(--color-night) 82%, transparent), color-mix(in srgb, var(--color-night) 52%, transparent) 52%, transparent 80%), linear-gradient(90deg, color-mix(in srgb, var(--color-night) 78%, transparent), color-mix(in srgb, var(--color-night) 56%, transparent) 58%, transparent 90%); }
+@media (min-width: 961px) and (max-width: 1366px) {
+  .landing-hero::before { background: linear-gradient(180deg, color-mix(in srgb, var(--color-night) 78%, transparent), color-mix(in srgb, var(--color-night) 64%, transparent) 76px, transparent 240px), linear-gradient(0deg, color-mix(in srgb, var(--color-night) 84%, transparent), color-mix(in srgb, var(--color-night) 58%, transparent) 56%, transparent 86%), linear-gradient(90deg, color-mix(in srgb, var(--color-night) 80%, transparent), color-mix(in srgb, var(--color-night) 62%, transparent) 62%, transparent 94%); }
+}
 .landing-final::before { background: linear-gradient(0deg, var(--color-night), color-mix(in srgb, var(--color-night) 45%, transparent) 42%, transparent 80%), linear-gradient(90deg, color-mix(in srgb, var(--color-night) 76%, transparent), color-mix(in srgb, var(--color-night) 48%, transparent) 52%, transparent 82%); }
 .landing-hero-content, .final-content { position: relative; z-index: 2; min-width: 0; }
 
-.landing-nav { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: var(--space-5) var(--gutter); color: var(--color-night-foreground); }
+.landing-nav { --nav-pad: 20px; --nav-tuck: 7px; position: absolute; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: var(--nav-pad) var(--gutter); color: var(--color-night-foreground); transition: color .24s ease; }
+.landing-nav.is-fixed { position: fixed; }
+.landing-nav::before { content: ""; position: absolute; inset: 0 0 calc(var(--nav-tuck) * 2); z-index: -1; border-bottom: 1px solid transparent; backdrop-filter: blur(14px) saturate(1.2); opacity: 0; pointer-events: none; transition: opacity .24s ease, background-color .24s ease, border-color .24s ease; }
+.landing-nav > :is(.brand, .landing-mobile-toggle, .landing-links) { transition: translate .32s var(--ease-out); }
+.landing-nav.is-scrolled::before { border-bottom-color: color-mix(in srgb, var(--color-night-foreground) 12%, transparent); background: color-mix(in srgb, var(--color-night) 72%, transparent); opacity: 1; }
+.landing-nav.is-solid { color: var(--color-foreground); }
+.landing-nav.is-solid::before { border-bottom-color: color-mix(in srgb, var(--color-border) 80%, transparent); background: color-mix(in srgb, var(--color-background) 88%, transparent); opacity: 1; }
+.landing-nav:is(.is-scrolled, .is-solid) > :is(.brand, .landing-mobile-toggle) { translate: 0 calc(var(--nav-tuck) * -1); }
+.landing-nav.is-solid :is(a, button):focus-visible { outline-color: var(--color-ring); }
 .landing-links { display: flex; align-items: center; gap: var(--space-5); }
 .landing-links > button:not(.button-primary), .landing-footer button { min-height: var(--tap-min); font-size: .9375rem; font-weight: 500; white-space: nowrap; }
 :is(.landing-links > button:not(.button-primary), .landing-footer button, .landing-text-button, .landing-page .destination-note a):hover { text-decoration: underline; text-underline-offset: 5px; }
 .landing-mobile-toggle { display: none; }
 
-.landing-hero { min-height: clamp(620px, 94svh, 880px); }
+.hero-stack { position: relative; }
+.landing-hero { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: end; min-height: clamp(620px, 100svh, 1000px); padding-bottom: calc(var(--space-5) + var(--sheet-lap)); }
+.landing-hero-media { position: absolute; inset: -6% 0; }
+.landing-hero::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, color-mix(in srgb, var(--color-night) 50%, transparent), color-mix(in srgb, var(--color-night) 80%, transparent)); opacity: 0; pointer-events: none; }
+.landing-hero-rail { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-top: var(--space-7); padding-top: var(--space-4); font-size: var(--type-small); }
+.landing-hero-rail::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: color-mix(in srgb, var(--color-night-foreground) 26%, transparent); transform-origin: left; }
+.landing-page .landing-hero-rail p { max-width: none; }
+.hero-caption { color: var(--color-night-muted); }
 .landing-hero .landing-photo { object-position: 60% 45%; }
-.landing-hero h1 { font-size: var(--type-hero); }
-.landing-page :is(.landing-hero-content, .final-content) > p { max-width: 64ch; margin-top: var(--space-4); font-size: var(--type-item); }
-.landing-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-5); }
+.landing-page .landing-hero h1 { font-size: clamp(3rem, 1.6rem + 5.2vw, 6.75rem); line-height: .98; letter-spacing: -.025em; }
+.hero-line { display: block; perspective: 1000px; }
+.hero-line > span { display: block; transform-origin: 50% 100%; }
+.landing-page .hero-lede { max-width: 40ch; margin-top: var(--space-5); font-size: clamp(1.125rem, 1rem + .4vw, 1.3125rem); line-height: 1.5; }
+.landing-page .final-content > p { max-width: 64ch; margin-top: var(--space-4); font-size: var(--type-item); }
+.landing-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-6); }
 .landing-page :is(.landing-hero-actions, .final-content, .collab-copy) .button-primary { min-height: 52px; padding: var(--space-3) var(--space-5); font-size: var(--type-body); }
 .landing-text-button { min-height: var(--tap-min); display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
-.landing-page .landing-hero-content > .landing-footnote { margin-top: var(--space-6); font-size: var(--type-small); }
+.landing-page .button-primary { translate: var(--magnet-x, 0) var(--magnet-y, 0); transition: background-color .15s, border-color .15s, scale .16s var(--ease-out); }
+.landing-page .button-primary:active { scale: .97; }
+
+/* The daylight sheet slides up over the photograph. */
+.landing-sheet { position: relative; z-index: 3; margin-top: calc(var(--sheet-lap) * -1); border-radius: var(--corner-sheet) var(--corner-sheet) 0 0; background: var(--color-background); box-shadow: 0 -24px 48px -24px color-mix(in srgb, var(--color-night) 55%, transparent); }
+.top-edge { position: absolute; top: 16px; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.sheet-edge { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+@media (min-width: 701px) and (min-height: 620px) {
+  .landing-hero { position: sticky; top: 0; height: 100svh; min-height: 0; }
+}
 
 /* Daylight */
 .landing-intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: end; gap: var(--space-6) var(--space-8); padding: 112px var(--gutter) var(--space-8); }
@@ -543,23 +574,34 @@
 @media (max-width: 960px) {
   .landing-hero::before { background: linear-gradient(180deg, color-mix(in srgb, var(--color-night) 78%, transparent), color-mix(in srgb, var(--color-night) 64%, transparent) 76px, transparent 240px), linear-gradient(0deg, color-mix(in srgb, var(--color-night) 86%, transparent), color-mix(in srgb, var(--color-night) 66%, transparent) 48%, transparent 74%); }
   .landing-mobile-toggle { width: var(--tap-min); height: var(--tap-min); display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--color-night-foreground) 60%, transparent); border-radius: var(--corner-control); background: color-mix(in srgb, var(--color-night) 60%, transparent); }
-  .landing-links { position: absolute; top: calc(100% - 8px); left: var(--gutter); right: var(--gutter); display: none; flex-direction: column; align-items: stretch; gap: var(--space-1); padding: var(--space-4); border: 1px solid color-mix(in srgb, var(--color-night-foreground) 30%, transparent); border-radius: var(--corner-surface); background: var(--color-night); box-shadow: var(--shadow-overlay); }
-  .landing-links.open { display: flex; }
-  .landing-links > button:not(.button-primary) { font-size: var(--type-body); text-align: left; }
-  .landing-links .button-primary { margin-top: var(--space-2); }
+  .landing-nav.is-solid .landing-mobile-toggle { border-color: color-mix(in srgb, var(--color-foreground) 30%, transparent); background: transparent; }
+  html:has(.landing-nav.menu-open) { overflow: hidden; }
+  .landing-nav.menu-open { color: var(--color-night-foreground); }
+  .landing-nav.menu-open::before { opacity: 0; }
+  .landing-nav.menu-open > :is(.brand, .landing-mobile-toggle) { translate: none; }
+  .landing-nav.menu-open .landing-mobile-toggle { border-color: color-mix(in srgb, var(--color-night-foreground) 60%, transparent); }
+  .landing-nav.menu-open :is(a, button):focus-visible { outline-color: var(--color-night-ring); }
+  .landing-links { position: fixed; inset: 0; z-index: -1; display: none; flex-direction: column; align-items: stretch; padding: calc(var(--nav-pad) * 2 + var(--tap-min) + var(--space-5)) var(--gutter) max(var(--space-6), env(safe-area-inset-bottom)); overflow-y: auto; background: var(--color-night); opacity: 0; translate: 0 -12px; transition: opacity .16s ease, translate .16s ease, display .16s allow-discrete; }
+  .landing-links.open { display: flex; opacity: 1; translate: none; transition: opacity .28s var(--ease-out), translate .28s var(--ease-out), display .28s allow-discrete; }
+  @starting-style { .landing-links.open { opacity: 0; translate: 0 -12px; } }
+  .landing-links > button:not(.button-primary) { min-height: 64px; justify-content: flex-start; border-bottom: 1px solid color-mix(in srgb, var(--color-night-foreground) 16%, transparent); font-family: var(--font-display); font-size: clamp(1.75rem, 1.3rem + 2vw, 2.25rem); font-weight: 400; letter-spacing: var(--tracking-display); text-align: left; white-space: normal; }
+  .landing-links > button:nth-child(4) { min-height: var(--tap-min); margin-top: auto; padding-top: var(--space-6); border: 0; font-family: var(--font-interface); font-size: var(--type-body); font-weight: 600; letter-spacing: 0; }
+  .landing-links .button-primary { min-height: 52px; margin-top: var(--space-3); font-size: var(--type-body); }
   .destination-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .destination-card { height: 340px; }
   .landing-collab { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
   .collab-copy { order: -1; }
 }
 @media (max-width: 700px) {
-  .landing-nav { padding-top: var(--space-3); }
-  .landing-hero { min-height: min(760px, 94svh); padding: 108px var(--gutter) var(--space-6); }
+  .landing-nav { --nav-pad: 12px; --nav-tuck: 4px; }
+  .landing-hero { min-height: min(760px, 94svh); padding: 108px var(--gutter) calc(var(--space-5) + var(--sheet-lap)); }
   .landing-hero .landing-photo { object-position: 52% 50%; }
-  .landing-hero::before { background: linear-gradient(180deg, color-mix(in srgb, var(--color-night) 84%, transparent), color-mix(in srgb, var(--color-night) 74%, transparent) 60px, transparent 190px), linear-gradient(0deg, color-mix(in srgb, var(--color-night) 90%, transparent), color-mix(in srgb, var(--color-night) 74%, transparent) 50%, transparent 76%); }
+  .landing-hero::before { background: linear-gradient(180deg, color-mix(in srgb, var(--color-night) 84%, transparent), color-mix(in srgb, var(--color-night) 74%, transparent) 60px, transparent 190px), linear-gradient(0deg, color-mix(in srgb, var(--color-night) 90%, transparent), color-mix(in srgb, var(--color-night) 76%, transparent) 56%, transparent 84%); }
   .landing-final::before { background: linear-gradient(0deg, var(--color-night), color-mix(in srgb, var(--color-night) 72%, transparent) 58%, transparent 94%); }
   .landing-final { min-height: 560px; padding-bottom: var(--space-7); }
-  .landing-page .landing-hero-content > .landing-footnote { margin-top: var(--space-5); }
+  .landing-hero-rail { margin-top: var(--space-6); }
+  .hero-caption { display: none; }
+  .landing-page { --sheet-lap: 20px; --corner-sheet: 20px; }
   .landing-intro, .feature-showcase, .feature-editorial, .how-steps { grid-template-columns: minmax(0, 1fr); }
   .landing-intro { gap: var(--space-4); padding-top: 72px; padding-bottom: var(--space-7); }
   .feature-showcase, .landing-collab { padding-bottom: 72px; }
@@ -579,6 +621,44 @@
 @media (max-width: 700px) and (max-height: 740px), (max-width: 350px) {
   .landing-hero::before { background: linear-gradient(180deg, color-mix(in srgb, var(--color-night) 84%, transparent), color-mix(in srgb, var(--color-night) 74%, transparent) 60px, transparent 190px), linear-gradient(0deg, color-mix(in srgb, var(--color-night) 90%, transparent), color-mix(in srgb, var(--color-night) 76%, transparent) 68%, transparent 100%); }
 }
+
+/* Last light: one entrance, then the dusk follows the scroll. Content is final
+   by default; motion only runs where it is wanted and supported. */
+@media (min-width: 961px) {
+  .landing-nav:is(.is-scrolled, .is-solid) > .landing-links { translate: 0 calc(var(--nav-tuck) * -1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero .landing-photo { animation: hero-settle 2.6s cubic-bezier(.2, .65, .3, 1) both; }
+  .hero-line > span { animation: hero-fold 1.1s var(--ease-cinema) both; }
+  .hero-line:first-child > span { animation-delay: .3s; }
+  .hero-line:last-child > span { animation-delay: .44s; }
+  .hero-lede { animation: hero-rise .8s var(--ease-cinema) .8s both; }
+  .landing-hero-actions { animation: hero-rise .8s var(--ease-cinema) .94s both; }
+  .landing-hero-rail::before { animation: hero-draw 1.2s var(--ease-cinema) 1.05s both; }
+  .landing-hero-rail > p { animation: hero-fade .9s ease 1.2s both; }
+}
+@keyframes hero-settle { from { transform: scale(1.12); } }
+@keyframes hero-fold { from { opacity: 0; transform: rotateX(80deg); } 45% { opacity: 1; } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes hero-fade { from { opacity: 0; } }
+@keyframes hero-draw { from { transform: scaleX(0); } }
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-hero-media, .landing-hero::after, .landing-hero-content, .landing-hero-rail { animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root block); animation-range: 0 100svh; }
+    .landing-hero-media { animation-name: hero-drift; }
+    .landing-hero::after { animation-name: hero-dusk; }
+    .landing-hero-content, .landing-hero-rail { animation-name: hero-recede; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 700px), (prefers-reduced-motion: no-preference) and (max-height: 619px) {
+    .landing-hero-media { animation-name: hero-drift-down; }
+    .landing-hero-content, .landing-hero-rail { animation-name: none; }
+  }
+}
+@keyframes hero-drift { to { transform: translate3d(0, -5%, 0) scale(1.04); } }
+@keyframes hero-drift-down { to { transform: translate3d(0, 7%, 0); } }
+@keyframes hero-dusk { to { opacity: 1; } }
+@keyframes hero-recede { to { transform: translate3d(0, -12vh, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
