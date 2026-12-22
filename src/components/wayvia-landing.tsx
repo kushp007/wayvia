@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowDownRight, ArrowRight, ArrowUp, CalendarDays, MapPin, Menu, Plus, Sparkles, Users, Vote, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowDownRight, ArrowRight, CalendarDays, MapPin, Menu, Plus, Users, Vote, X } from 'lucide-react'
 import { WayviaBrand } from './wayvia-brand'
 import { useMagnet } from './use-magnet'
+import { ProductShowcase } from './wayvia-showcase'
+import { useSceneMotion } from './use-scene-motion'
 
 const destinations = [
   { name: 'San Diego', region: 'California', image: '/san-diego-coast.webp', note: 'Salt air & slow mornings' },
@@ -10,13 +12,28 @@ const destinations = [
   { name: 'Barcelona', region: 'Spain', image: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=900&q=85', note: 'A city made for wandering' },
 ]
 
-const tripIdeas = ['La Jolla Cove', 'Sunset Cliffs', 'Balboa Park']
-
 const steps = [
   { icon: MapPin, title: 'Pick your place.', text: 'Start with the somewhere that keeps coming up in the group chat.' },
   { icon: Users, title: 'Bring your people.', text: 'Invite your crew into one shared space, with a voice in every plan.' },
   { icon: CalendarDays, title: 'Let the days happen.', text: 'Vote on the good stuff, shape the itinerary, and leave room to wander.' },
 ]
+
+// The introduction walks through the same four places as the gallery: each
+// photograph arrives with its outlined name and its caption, in that order.
+const sceneAlt: Record<string, string> = {
+  'San Diego': 'Sea cliffs along the Pacific near San Diego at golden hour',
+  Kyoto: 'A pagoda above a quiet Kyoto street at dusk',
+  'Swiss Alps': 'The Lauterbrunnen valley seen from Mürren in the Swiss Alps',
+  Barcelona: 'The Eixample grid and the Sagrada Família in Barcelona, seen from above',
+}
+const sceneSources = (image: string) => image.includes('w=900')
+  ? { src: image.replace('w=900', 'w=1600'), srcSet: [800, 1400, 2000].map(width => `${image.replace('w=900', `w=${width}`)} ${width}w`).join(', ') }
+  : { src: image }
+
+// Outlined place names, split into letters so each can rise and lift on its own. Decorative.
+function Letters({ className, text }: { className: string, text: string }) {
+  return <span className={className} aria-hidden="true">{[...text].map((char, index) => <span key={index}>{char === ' ' ? '\u00a0' : char}</span>)}</span>
+}
 
 function People({ initials }: { initials: string[] }) {
   return <div className="avatar-stack" aria-hidden="true">{initials.map(name => <span className="profile-avatar" key={name}>{name}</span>)}</div>
@@ -25,14 +42,14 @@ function People({ initials }: { initials: string[] }) {
 export default function WayviaLanding({ onStart }: { onStart: (destination?: string) => void }) {
   const start = () => onStart()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [votes, setVotes] = useState([3, 2, 1])
-  const vote = (index: number) => setVotes(current => current.map((value, position) => position === index ? value + 1 : value))
   const [navReady, setNavReady] = useState(false)
   const [navSolid, setNavSolid] = useState(false)
   const [navScrolled, setNavScrolled] = useState(false)
   const topEdgeRef = useRef<HTMLSpanElement>(null)
   const navRef = useRef<HTMLElement>(null)
   const sheetEdgeRef = useRef<HTMLSpanElement>(null)
+  const sceneRef = useRef<HTMLElement>(null)
+  const sceneLive = useSceneMotion(sceneRef)
   const navCta = useMagnet<HTMLButtonElement>()
   const heroCta = useMagnet<HTMLButtonElement>()
   const collabCta = useMagnet<HTMLButtonElement>()
@@ -61,6 +78,20 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
     watch()
     window.addEventListener('resize', watch)
     return () => { leftTop.disconnect(); observer?.disconnect(); window.removeEventListener('resize', watch) }
+  }, [])
+
+  // Decode every scene photograph shortly before the introduction arrives, so a
+  // dissolve never reveals a frame that is still loading.
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (!scene) return
+    const warm = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      warm.disconnect()
+      scene.querySelectorAll('img').forEach(image => { image.loading = 'eager'; image.decode().catch(() => undefined) })
+    }, { rootMargin: '100% 0px' })
+    warm.observe(scene)
+    return () => warm.disconnect()
   }, [])
 
   useEffect(() => {
@@ -117,54 +148,41 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
       <div className="landing-sheet">
       <span className="sheet-edge" ref={sheetEdgeRef} aria-hidden="true" />
 
-      <section className="landing-intro" id="features">
-        <h2>Make the planning<br />part of the story.</h2>
-        <div>
-          <p>Group chats are for the memories. Wayvia is for bringing the trip together — the good finds, the group vote, the little details that make it yours.</p>
-          <button className="text-link" onClick={start}>Get to know your trip <ArrowRight size={16} /></button>
+      <section className={sceneLive ? 'landing-intro scene scene-live' : 'landing-intro scene'} id="features" aria-labelledby="intro-title" ref={sceneRef}>
+        <div className="scene-stage">
+          <h2 id="intro-title" className="line-mask">
+            <span><span>Make the planning</span></span>{' '}
+            <span><span>part of the story.</span></span>
+          </h2>
+          <div className="intro-copy">
+            <p>Group chats are for the memories. Wayvia is for bringing the trip together — the good finds, the group vote, the little details that make it yours.</p>
+            <button className="text-link" onClick={start}>Get to know your trip <ArrowRight size={16} /></button>
+          </div>
+          <div className="scene-frame">
+            <Letters className="dest-name dest-name-sand" text={destinations[0].name} />
+            <div className="scene-window">
+              <ul className="dest-list" aria-label="Four places to begin with">
+                {destinations.map(destination => <li className="dest-layer" key={destination.name}>
+                  <figure>
+                    <img {...sceneSources(destination.image)} sizes="(max-width: 700px) 100vw, (max-width: 960px) 50vw, 92vw" alt={sceneAlt[destination.name]} loading="lazy" decoding="async" />
+                    <figcaption className="dest-caption">{destination.name}, {destination.region}</figcaption>
+                  </figure>
+                </li>)}
+              </ul>
+              <div className="dest-names" aria-hidden="true">
+                {destinations.map(destination => <Letters className="dest-name" key={destination.name} text={destination.name} />)}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="feature-showcase">
-        <article className="feature-editorial">
-          <div className="feature-copy">
-            <h3>Every good idea,<br />in one place.</h3>
-            <p>A shared space for everyone to save a spot, add a thought, and shape the days ahead.</p>
-          </div>
-          <div className="mini-plan neutral-cover">
-            <span>The weekend plan</span>
-            <div>
-              <strong>San Diego, together</strong>
-              <small>June 12 – 14 · 4 people</small>
-              <People initials={['MC', 'LM', 'SK', '+1']} />
-              <small>A little room for everyone&apos;s kind of trip.</small>
-            </div>
-          </div>
-        </article>
-
-        <article className="bento-card bento-vote">
-          <h3>Good ideas<br />get their moment.</h3>
-          <p>Vote up the things you love. The favorites find their way into the plan.</p>
-          <div className="mini-vote-list">{tripIdeas.map((idea, index) => <div key={idea}>
-            <span>{idea}<small>{votes[index]} {votes[index] === 1 ? 'friend is' : 'friends are'} into it</small></span>
-            <b>{votes[index]}</b>
-            <button className="vote-button" aria-label={`Vote for ${idea}`} onClick={() => vote(index)}><ArrowUp size={16} /></button>
-          </div>)}</div>
-        </article>
-
-        <article className="bento-card bento-budget">
-          <div className="budget-ring" style={{ '--progress': '64%' } as CSSProperties} aria-hidden="true"><div><strong>$</strong></div></div>
-          <h3>A trip that feels<br />good all around.</h3>
-          <p>Keep a clear-eyed estimate of the spend, without making it the whole story.</p>
-          <button className="text-link" onClick={start}>See the trip budget <ArrowRight size={16} /></button>
-        </article>
-
-        <article className="bento-card bento-ai">
-          <Sparkles size={26} strokeWidth={1.6} />
-          <h3>When you need<br />a nudge.</h3>
-          <p>A little inspiration for the day, tuned to the place and people you&apos;re traveling with.</p>
-          <button className="text-link" onClick={start}>Meet your trip sidekick <ArrowRight size={16} /></button>
-        </article>
+      <section className="feature-showcase" aria-labelledby="showcase-title">
+        <div className="showcase-head">
+          <h2 id="showcase-title">One plan, with everyone in it.</h2>
+          <p>Try it on an example weekend: vote, pick a day, and watch the budget follow.</p>
+        </div>
+        <ProductShowcase />
       </section>
       </div>
       </div>

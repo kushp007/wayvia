@@ -69,6 +69,53 @@ test.describe('Smoke tests', () => {
     }
   })
 
+  test('landing introduction rests as four captioned photos with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await waitForApp(page)
+    const scene = page.locator('section.scene')
+    await expect(scene).not.toHaveClass(/scene-live/)
+    for (const caption of ['San Diego, California', 'Kyoto, Japan', 'Swiss Alps, Switzerland', 'Barcelona, Spain']) {
+      await expect(scene.getByText(caption, { exact: true })).toBeVisible()
+    }
+    const height = await scene.evaluate((element) => element.getBoundingClientRect().height)
+    expect(height).toBeLessThan(900 * 1.5)
+  })
+
+  test('landing introduction pins and plays all four places with motion', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 657 })
+    await page.goto('/')
+    await waitForApp(page)
+    const scene = page.locator('section.scene')
+    await expect(scene).toHaveClass(/scene-live/)
+    const { top, run } = await scene.evaluate((element) => ({ top: element.getBoundingClientRect().top + window.scrollY, run: element.offsetHeight - window.innerHeight }))
+    const shown: string[] = []
+    for (const at of [0.3, 0.5, 0.7, 0.95]) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), Math.round(top + run * at))
+      await page.waitForTimeout(900)
+      shown.push(await scene.evaluate((element) => {
+        const layers = [...element.querySelectorAll<HTMLElement>('.dest-layer')]
+        const visible = layers.filter((layer) => Number(getComputedStyle(layer).opacity) > 0.5).pop()
+        return visible?.querySelector('figcaption')?.textContent ?? ''
+      }))
+    }
+    expect(shown).toEqual(['San Diego, California', 'Kyoto, Japan', 'Swiss Alps, Switzerland', 'Barcelona, Spain'])
+  })
+
+  test('landing demos update locally without requests', async ({ page }) => {
+    const requests: string[] = []
+    await page.goto('/')
+    await waitForApp(page)
+    page.on('request', (req) => { if (req.url().includes('/api/')) requests.push(req.url()) })
+    await page.getByRole('button', { name: /^Vote for Balboa Park museums/ }).click()
+    await expect(page.getByRole('button', { name: /^Vote for Balboa Park museums/ })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'Plan Sunset Cliffs picnic for Sunday' }).click()
+    await expect(page.locator('.showcase-live')).toHaveText('You planned Sunset Cliffs picnic for Sunday.')
+    await expect(page.locator('.budget-figures strong').first()).toHaveText('$445')
+    expect(requests).toEqual([])
+  })
+
   test('sign-in button visible when logged out', async ({ page }) => {
     await page.goto('/home')
     await expect(page.getByTestId('nav-sign-in-button')).toBeVisible({ timeout: 15000 })
