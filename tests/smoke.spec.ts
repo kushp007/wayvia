@@ -116,6 +116,39 @@ test.describe('Smoke tests', () => {
     expect(requests).toEqual([])
   })
 
+  test('landing gallery chooses a place by keyboard and carries it to the workspace', async ({ page }) => {
+    await page.addInitScript(() => {
+      const saved: string[] = []
+      Object.assign(window, { savedDestinations: saved })
+      const setItem = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key: string, value: string) { if (key === 'wayvia-pending-destination') saved.push(value); return setItem.call(this, key, value) }
+    })
+    await page.goto('/')
+    await waitForApp(page)
+    const first = page.getByRole('button', { name: 'Plan a trip to San Diego, California' })
+    await first.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('button', { name: 'Plan a trip to Kyoto, Japan' })).toBeFocused()
+    await expect(page.locator('.gallery-place.is-shown h3')).toHaveText('Kyoto')
+    await expect(page.locator('.gallery-start')).toHaveText(/Plan a trip to Kyoto/)
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/home$/)
+    expect(await page.evaluate(() => (window as unknown as { savedDestinations: string[] }).savedDestinations)).toContain('Kyoto, Japan')
+  })
+
+  test('landing gallery rests fanned and still with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await waitForApp(page)
+    const gallery = page.locator('#destinations')
+    await gallery.scrollIntoViewIfNeeded()
+    await expect(gallery).not.toHaveClass(/gallery-live/)
+    await expect(page.getByRole('heading', { name: 'The world awaits.' })).toBeVisible()
+    await expect(page.locator('.hand-card')).toHaveCount(6)
+    const angles = await page.locator('.hand-slot').evaluateAll(slots => slots.map(slot => parseFloat(getComputedStyle(slot).rotate)))
+    expect(angles).toEqual([-20, -12, -4, 4, 12, 20])
+  })
+
   test('sign-in button visible when logged out', async ({ page }) => {
     await page.goto('/home')
     await expect(page.getByTestId('nav-sign-in-button')).toBeVisible({ timeout: 15000 })

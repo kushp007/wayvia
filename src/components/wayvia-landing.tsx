@@ -4,6 +4,7 @@ import { WayviaBrand } from './wayvia-brand'
 import { useMagnet } from './use-magnet'
 import { ProductShowcase } from './wayvia-showcase'
 import { useSceneMotion } from './use-scene-motion'
+import { DestinationGallery } from './wayvia-gallery'
 
 const destinations = [
   { name: 'San Diego', region: 'California', image: '/san-diego-coast.webp', note: 'Salt air & slow mornings' },
@@ -18,7 +19,7 @@ const steps = [
   { icon: CalendarDays, title: 'Let the days happen.', text: 'Vote on the good stuff, shape the itinerary, and leave room to wander.' },
 ]
 
-// The introduction walks through the same four places as the gallery: each
+// The introduction walks through four of the gallery's places: each
 // photograph arrives with its outlined name and its caption, in that order.
 const sceneAlt: Record<string, string> = {
   'San Diego': 'Sea cliffs along the Pacific near San Diego at golden hour',
@@ -187,6 +188,8 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
       </div>
       </div>
 
+      <DestinationGallery onStart={onStart} />
+
       <section className="landing-how" id="how-it-works">
         <div className="landing-heading">
           <h2>From “we should go”<br />to there you are.</h2>
@@ -197,20 +200,6 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
           <h3>{title}</h3>
           <p>{text}</p>
         </article>)}</div>
-      </section>
-
-      <section className="landing-destinations" id="destinations">
-        <div className="landing-heading">
-          <h2>The world has a<br />few ideas.</h2>
-          <p>A little inspiration for wherever the group chat takes you next.</p>
-        </div>
-        <div className="destination-track">{destinations.map(destination => <button className="destination-card" key={destination.name}
-          onClick={() => onStart(`${destination.name}, ${destination.region}`)}>
-          <img src={destination.image} alt="" loading="lazy" />
-          <span className="destination-arrow"><ArrowRight size={16} /></span>
-          <span className="destination-name"><small>{destination.note}</small><strong>{destination.name}</strong><span>{destination.region}</span></span>
-        </button>)}</div>
-        <p className="destination-note">A few places to daydream about. Not booking offers — just a good place to begin. Swiss Alps photo: <a href="https://commons.wikimedia.org/wiki/File:View_to_Lauterbrunnen_valley_at_M%C3%BCrren,_Bern,_Switzerland,_2012_August.jpg">Simo Räsänen</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
       </section>
 
       <section className="landing-collab">
