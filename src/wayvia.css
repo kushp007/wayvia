@@ -603,18 +603,6 @@
   .budget-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.landing-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4) var(--space-7); margin-bottom: var(--space-7); }
-.landing-heading > p { max-width: 32ch; padding-bottom: var(--space-1); color: var(--color-muted-foreground); }
-.landing-how { padding: 104px var(--gutter); background: var(--color-card); }
-/* One route, three stops. */
-.how-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.how-steps article { position: relative; padding: var(--space-5) var(--space-6) 0 0; border-top: 2px solid var(--color-route); }
-.how-steps article::before { content: ""; position: absolute; top: -8px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--color-route); }
-.how-steps article > div { display: flex; align-items: center; justify-content: space-between; max-width: 300px; color: var(--color-route); }
-.how-steps article > div > span { font-family: var(--font-display); font-size: var(--type-title); line-height: 1.2; }
-.how-steps h3 { margin-top: var(--space-3); font-size: var(--type-section); }
-.how-steps p { max-width: 300px; margin-top: var(--space-2); color: var(--color-muted-foreground); }
-
 /* The world awaits: a hand of photographs fanned from one pivot below the cards.
    Three layers per card, each with one job: the slot unfolds with the scroll, the
    shift opens the hand around the chosen card, the card itself rises. */
@@ -682,6 +670,54 @@
 .gallery-live .gallery-word > span { transition: translate 1.1s var(--ease-cinema) calc(var(--i) * 110ms), rotate 1.1s var(--ease-cinema) calc(var(--i) * 110ms), opacity .8s ease calc(var(--i) * 110ms), color 1.2s ease calc(var(--i) * 110ms + .2s); }
 .gallery-waiting .gallery-word > span { translate: -.14em 105%; rotate: 5deg; opacity: 0; color: var(--color-muted-foreground); }
 
+/* From first idea to takeoff: the steps are stops on a route, and a plane flies
+   it as the page scrolls (wayvia-flight). Contour lines fade in under the route
+   and out again, so the section has no edges against its neighbours. */
+.landing-how { position: relative; isolation: isolate; padding: var(--space-7) var(--gutter) 120px; }
+.landing-how::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-radial-gradient(ellipse at 16% 34%, transparent 0 34px, color-mix(in srgb, var(--color-contour) 11%, transparent) 35px 36px, transparent 37px 64px), repeating-radial-gradient(ellipse at 88% 72%, transparent 0 30px, color-mix(in srgb, var(--color-contour) 9%, transparent) 31px 32px, transparent 33px 58px); -webkit-mask-image: linear-gradient(180deg, transparent, var(--color-foreground) 22%, var(--color-foreground) 74%, transparent); mask-image: linear-gradient(180deg, transparent, var(--color-foreground) 22%, var(--color-foreground) 74%, transparent); pointer-events: none; }
+.flight-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: end; gap: var(--space-4) var(--space-7); }
+.flight-head > p { padding-bottom: var(--space-2); color: var(--color-muted-foreground); }
+.flight-map { --stop-gap: 44px; position: relative; }
+.flight-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.flight-route { fill: none; stroke: color-mix(in srgb, var(--color-contour) 60%, transparent); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 9; }
+.flight-flown { fill: none; stroke: var(--color-sun); stroke-width: 3; stroke-linecap: round; }
+.flight-plane { position: absolute; top: 0; left: 0; z-index: 2; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none; will-change: transform; }
+.flight-plane > span { position: absolute; inset: 0; rotate: var(--heading, 90deg); }
+.flight-plane svg { display: block; width: 100%; height: 100%; }
+.plane-body svg { fill: var(--color-foreground); stroke: var(--color-background); stroke-width: .8; stroke-linejoin: round; }
+.plane-shadow { translate: 7px 12px; opacity: .16; }
+.plane-shadow svg { fill: var(--color-night); }
+
+.flight-track { display: grid; row-gap: clamp(120px, 22vh, 210px); margin: 0; padding: clamp(96px, 14vh, 140px) 0 0; list-style: none; }
+.flight-step { position: relative; width: min(36%, 400px); margin-left: calc(20% + var(--stop-gap)); }
+.flight-step.is-right { margin: 0 calc(20% + var(--stop-gap)) 0 auto; text-align: right; }
+.flight-stop { position: absolute; top: calc(var(--type-title) * .62); left: calc(var(--stop-gap) * -1); width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid var(--color-sun); border-radius: 50%; background: var(--color-sun); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-sun) 24%, transparent); transition: background-color .35s ease, box-shadow .45s var(--ease-out), scale .45s var(--ease-out); }
+.is-right .flight-stop { right: calc(var(--stop-gap) * -1); left: auto; margin: -9px -9px 0 0; }
+.landing-page .flight-step h3 { font-size: var(--type-title); transition: color .5s ease; }
+.flight-step p { max-width: 34ch; margin-top: var(--space-3); color: var(--color-muted-foreground); }
+.flight-step.is-right p { margin-left: auto; }
+.landing-page .flight-landing { max-width: none; margin-top: clamp(120px, 20vh, 200px); font-family: var(--font-display); font-size: var(--type-section); text-align: center; }
+/* With the route drawn, a stop lights only once the plane is near it. */
+.flight-ready .flight-step:not(.is-reached) h3 { color: var(--color-muted-foreground); }
+.flight-ready .flight-step:not(.is-reached) .flight-stop { background: var(--color-background); box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-sun) 0%, transparent); scale: .8; }
+
+@media (max-width: 960px) {
+  .flight-head { grid-template-columns: minmax(0, 1fr); }
+  .flight-step { width: min(44%, 400px); margin-left: calc(10% + var(--stop-gap)); }
+  .flight-step.is-right { margin-right: calc(10% + var(--stop-gap)); }
+}
+/* Phones: one runway down the left edge, the words beside it. */
+@media (max-width: 700px) {
+  .landing-how { padding: 72px var(--gutter) 88px; }
+  .flight-map { --stop-gap: 44px; }
+  .flight-track { row-gap: var(--space-8); padding-top: var(--space-8); }
+  .flight-step, .flight-step.is-right { width: auto; margin: 0 0 0 64px; text-align: left; }
+  .is-right .flight-stop { right: auto; left: calc(var(--stop-gap) * -1); margin: -9px 0 0 -9px; }
+  .flight-step.is-right p { margin-left: 0; }
+  .landing-page .flight-landing { margin: var(--space-8) 0 0 64px; text-align: left; }
+  .flight-plane { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+}
+
 .landing-collab { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: var(--space-8); padding: 0 var(--gutter) 120px; }
 /* The contour lines again, on paper instead of night water. */
 .collab-visual { padding: clamp(20px, 4vw, 48px); border-radius: var(--corner-surface); background: var(--color-secondary) repeating-radial-gradient(ellipse at 84% 18%, transparent 0 22px, color-mix(in srgb, var(--color-contour) 34%, transparent) 23px 24px, transparent 25px 43px); }
@@ -738,19 +774,13 @@
   .landing-hero-rail { margin-top: var(--space-6); }
   .hero-caption { display: none; }
   .landing-page { --sheet-lap: 20px; --corner-sheet: 20px; }
-  .scene-stage, .how-steps { grid-template-columns: minmax(0, 1fr); }
+  .scene-stage { grid-template-columns: minmax(0, 1fr); }
   .landing-intro { padding-top: 72px; }
   .scene-stage { gap: var(--space-4); }
   .dest-list { gap: var(--space-2); }
   .scene-live .scene-frame { height: clamp(320px, 62svh, 520px); margin-inline: calc(var(--gutter) * -1); }
   .scene-live .scene-window { clip-path: inset(0); }
   .feature-showcase, .landing-collab { padding-bottom: 72px; }
-  .landing-how { padding-top: 72px; padding-bottom: 72px; }
-  .landing-heading { flex-direction: column; align-items: flex-start; margin-bottom: var(--space-6); }
-  .landing-heading > p { max-width: 46ch; }
-  .how-steps article { padding: 0 0 var(--space-6) var(--space-5); margin-left: 6px; border: 0; border-left: 2px solid var(--color-route); }
-  .how-steps article:last-child { padding-bottom: 0; }
-  .how-steps article::before { top: 12px; left: -8px; }
   .landing-footer > span { display: none; }
   .landing-footer > div { flex-basis: 100%; }
 }

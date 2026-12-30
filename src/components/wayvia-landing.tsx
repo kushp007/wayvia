@@ -1,22 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownRight, ArrowRight, CalendarDays, MapPin, Menu, Plus, Users, Vote, X } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Menu, Plus, Vote, X } from 'lucide-react'
 import { WayviaBrand } from './wayvia-brand'
 import { useMagnet } from './use-magnet'
 import { ProductShowcase } from './wayvia-showcase'
 import { useSceneMotion } from './use-scene-motion'
 import { DestinationGallery } from './wayvia-gallery'
+import { HowItWorks } from './wayvia-flight'
 
 const destinations = [
   { name: 'San Diego', region: 'California', image: '/san-diego-coast.webp', note: 'Salt air & slow mornings' },
   { name: 'Kyoto', region: 'Japan', image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=85', note: 'A softer kind of wonder' },
   { name: 'Swiss Alps', region: 'Switzerland', image: '/swiss-alps.jpg', note: 'Take the scenic route' },
   { name: 'Barcelona', region: 'Spain', image: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=900&q=85', note: 'A city made for wandering' },
-]
-
-const steps = [
-  { icon: MapPin, title: 'Pick your place.', text: 'Start with the somewhere that keeps coming up in the group chat.' },
-  { icon: Users, title: 'Bring your people.', text: 'Invite your crew into one shared space, with a voice in every plan.' },
-  { icon: CalendarDays, title: 'Let the days happen.', text: 'Vote on the good stuff, shape the itinerary, and leave room to wander.' },
 ]
 
 // The introduction walks through four of the gallery's places: each
@@ -190,17 +185,7 @@ export default function WayviaLanding({ onStart }: { onStart: (destination?: str
 
       <DestinationGallery onStart={onStart} />
 
-      <section className="landing-how" id="how-it-works">
-        <div className="landing-heading">
-          <h2>From “we should go”<br />to there you are.</h2>
-          <p>No itinerary spreadsheet diplomacy required.</p>
-        </div>
-        <div className="how-steps">{steps.map(({ icon: Icon, title, text }, index) => <article key={title}>
-          <div><span>0{index + 1}</span><Icon size={20} /></div>
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </article>)}</div>
-      </section>
+      <HowItWorks />
 
       <section className="landing-collab">
         <div className="collab-visual">

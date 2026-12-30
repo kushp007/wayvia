@@ -149,6 +149,31 @@ test.describe('Smoke tests', () => {
     expect(angles).toEqual([-20, -12, -4, 4, 12, 20])
   })
 
+  test('how it works flight lights each step as the plane passes it', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await waitForApp(page)
+    const section = page.locator('#how-it-works')
+    await expect(section).toHaveClass(/flight-ready/)
+    const steps = section.locator('.flight-step')
+    await section.evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - window.innerHeight))
+    await expect(steps.nth(0)).not.toHaveClass(/is-reached/)
+    await section.evaluate(element => window.scrollTo(0, element.getBoundingClientRect().bottom + window.scrollY))
+    for (let index = 0; index < 3; index++) await expect(steps.nth(index)).toHaveClass(/is-reached/)
+    await section.evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - window.innerHeight))
+    await expect(steps.nth(0)).not.toHaveClass(/is-reached/)
+  })
+
+  test('how it works rests as a finished route with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await waitForApp(page)
+    const section = page.locator('#how-it-works')
+    await expect(section.getByRole('heading', { name: 'From first idea to takeoff.' })).toBeAttached()
+    await expect(section.locator('ol > li')).toHaveCount(3)
+    for (let index = 0; index < 3; index++) await expect(section.locator('.flight-step').nth(index)).toHaveClass(/is-reached/)
+  })
+
   test('sign-in button visible when logged out', async ({ page }) => {
     await page.goto('/home')
     await expect(page.getByTestId('nav-sign-in-button')).toBeVisible({ timeout: 15000 })
